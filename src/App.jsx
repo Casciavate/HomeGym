@@ -706,8 +706,8 @@ function lastWeightFor(exId, history) {
    Default: 2 consecutive clean sessions at that weight → bump.
    Shoulder press requires 3, given the user's stiff-shoulder caution — an extra margin before adding load. */
 const PROGRESSION_INCREMENT = {
-  latpulldown: 2, dbrow: 2, rdl: 2, goblet: 2, legext: 2, legcurl: 2,
-  hammercurl: 1, curl: 1, rearfly: 1, chestpress: 2.5, shoulderpress: 1,
+  latpulldown: 5, legext: 5, legcurl: 5, chestpress: 5, shoulderpress: 5, // weight-stack machines: pin steps in 5 kg jumps only
+  dbrow: 2, rdl: 2, goblet: 2, hammercurl: 1, curl: 1, rearfly: 1,        // free dumbbells: smaller real-world jumps
 };
 const PROGRESSION_REQUIRED = { shoulderpress: 3 };
 const DUMBBELL_MAX = 14; // heaviest pair/single dumbbell available — never suggest above this
