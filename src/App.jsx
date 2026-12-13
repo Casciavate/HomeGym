@@ -561,7 +561,7 @@ const EXERCISES = {
       target: "Delts",
       why: "Caps the shoulders — visible shoulders make the waist look smaller and complete the posture-driven upper-body look. Your Technogym unit has an adjustable seat, so the start position can be set where your left shoulder is comfortable.",
       setsByPhase: [2, 3, 3], repsByPhase: ["10–12", "10–12", "8–10"],
-      start: "You pressed 10 kg for 3×10 today — that's your working weight; the app pre-fills it.",
+      start: "Working weight moves with your logged history — the app pre-fills your last real set. If a side locks before you finish a set, log what you actually got and let the weight settle back down rather than chasing the number from last time.",
       rest: "90 s",
       cues: [
         "Set the seat (yellow lever) so the handles start at about ear height.",
@@ -569,7 +569,7 @@ const EXERCISES = {
         "Press up only through the range that is completely pain-free; stopping short of lockout is fine.",
         "Lower over 2–3 s back to ear height — not deeper if that pinches.",
       ],
-      caution: "Your flag exercise for the stiff left side. Warm the shoulders first (arm circles + one very light set). Any pinching → swap to dumbbell lateral raises (4–6 kg, 3×12–15, only to shoulder height).",
+      caution: "Flag exercise for a stiff shoulder — originally the left side, and as of Dec 2026 the right has started locking too, losing power partway through the press. That's a joint/mobility issue, not a strength one: don't push through it. Warm the shoulders first (arm circles + one very light set). The moment a side locks or stalls, stop that set, log the real reps you got, and start the next session at the weight you last actually completed cleanly — not the one you failed on. Any pinching on either side → swap to dumbbell lateral raises (4–6 kg, 3×12–15, only to shoulder height).",
       demo: "Search “Technogym shoulder press machine” on YouTube",
       dia: "shoulderpress",
     },
@@ -586,7 +586,7 @@ const EXERCISES = {
         "Stop around mid-shin, or the moment your back wants to round.",
         "Drive hips forward to stand; squeeze glutes at the top, don't lean back.",
       ],
-      caution: "Flat back is the rule. Film a set from the side on your phone the first few weeks — if the upper back rounds, shorten the range.",
+      caution: "Flat back is the rule. Film a set from the side on your phone the first few weeks — if the upper back rounds, shorten the range. If you feel stiffness or pain in your lower back immediately on the first rep (not from fatigue), that's not a loading issue — stop and skip RDL for the day rather than pushing through. Do the hip-hinge rehearsal in your Session B warm-up first; if it still locks up right away, it's worth mentioning to a physio if it keeps happening.",
       demo: "Search “dumbbell Romanian deadlift form” on YouTube",
       dia: "rdl",
     },
@@ -695,7 +695,9 @@ function lastWeightFor(exId, history) {
   for (let i = history.length - 1; i >= 0; i--) {
     const h = history[i];
     const sets = [...((h.logs && h.logs[exId]) || []), ...((h.carryLogs && h.carryLogs[exId]) || [])]
-      .filter((s) => s.done && s.weight);
+      // A set ticked "done" with 0 reps is a failed attempt, not a real lift at that
+      // weight — it must never anchor the next session's suggested starting weight.
+      .filter((s) => s.done && s.weight && parseInt(s.reps || "0", 10) > 0);
     if (sets.length) return sets[sets.length - 1].weight;
   }
   return null;
@@ -1145,7 +1147,8 @@ function Tracker({ userId, userEmail, onSignOut }) {
   const [trendEx, setTrendEx] = useState(trackable[0].id);
   const trendSeries = history
     .map((h, i) => {
-      const sets = [...(h.logs[trendEx] || []), ...(h.carryLogs[trendEx] || [])].filter((s) => s.done && s.weight);
+      const sets = [...(h.logs[trendEx] || []), ...(h.carryLogs[trendEx] || [])]
+        .filter((s) => s.done && s.weight && parseInt(s.reps || "0", 10) > 0);
       if (!sets.length) return null;
       const top = Math.max(...sets.map((s) => parseFloat(s.weight) || 0));
       const reps = Math.max(...sets.map((s) => parseFloat(s.reps) || 0));
